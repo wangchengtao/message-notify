@@ -7,26 +7,26 @@ abstract class AbstractMessage
     /**
      * @var string
      */
-    protected $title;
+    protected string $title;
 
     /**
      * @var string
      */
-    protected $content;
+    protected string $content;
 
     /**
      * @var array
      */
-    protected $at = [];
+    protected array $at = [];
 
-    protected $isAtAll = false;
+    protected bool $isAtAll = false;
 
     public function getTitle(): string
     {
         return $this->title;
     }
 
-    public function setTitle(string $title): AbstractMessage
+    public function setTitle(string $title): self
     {
         $this->title = $title;
         return $this;
@@ -37,7 +37,7 @@ abstract class AbstractMessage
         return $this->content;
     }
 
-    public function setContent(string $content): AbstractMessage
+    public function setContent(string $content): self
     {
         $this->content = $content;
         return $this;
@@ -48,7 +48,7 @@ abstract class AbstractMessage
         return $this->at;
     }
 
-    public function setAt(array $at): AbstractMessage
+    public function setAt(array $at): self
     {
         $this->at = $at;
         return $this;
@@ -59,7 +59,7 @@ abstract class AbstractMessage
         return $this->isAtAll;
     }
 
-    public function atAll(): AbstractMessage
+    public function atAll(): self
     {
         $this->isAtAll = true;
         return $this;

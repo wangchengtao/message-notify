@@ -10,6 +10,11 @@ class Feishu extends AbstractChannel
 {
     protected $baseUrl = 'https://open.feishu.cn/open-apis/bot/v2/hook/';
 
+    public function isEnabled(): bool
+    {
+        return (bool)($this->config['enable'] ?? true);
+    }
+
     public function handleResponse(ResponseInterface $response): void
     {
         $res = json_decode($response->getBody(), true);
@@ -26,7 +31,7 @@ class Feishu extends AbstractChannel
         ]);
     }
 
-    protected function getBody()
+    protected function getBody(): array
     {
         $timestamp = time();
 

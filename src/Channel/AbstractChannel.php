@@ -12,7 +12,7 @@ abstract class AbstractChannel implements NotifyInterface
     /**
      * @var array
      */
-    protected $config;
+    protected array $config;
 
     public function __construct(array $config)
     {
@@ -26,8 +26,20 @@ abstract class AbstractChannel implements NotifyInterface
 
     public function send(AbstractMessage $message): void
     {
+        if (!$this->isEnabled()) {
+            return;
+        }
+
         $res = $this->notify($message);
         $this->handleResponse($res);
+    }
+
+    /**
+     * 通道开关, 默认开启, 关闭时不发送消息
+     */
+    public function isEnabled(): bool
+    {
+        return true;
     }
 
     /**

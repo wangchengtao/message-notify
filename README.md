@@ -3,9 +3,10 @@
 ## 功能
 * 支持多种通道(钉钉群机器人 飞书群机器人 企业微信群机器人)
 * 支持扩展自定义通道
+* 支持通道开关(默认开启)
 
 ## 环境要求
-* php: >= 7.2
+* php: >= 7.4
 
 ## 安装
 ```bash
@@ -15,6 +16,7 @@ composer require wangchengtao/message-notify
 ## 使用
 ```php
 $channel = new Dingtalk([
+    'enable' => true, // 通道开关, 默认 true; 为 false 时静默跳过, 不发送消息
     'access_token' => 'xxxxxxxxxxxxx',
     'auth_type' => 'sign', // 安全设置类型: keyword | sign
     'keyword' => '异常', // 当 auth_type 为 keyword 时，必填
@@ -47,9 +49,24 @@ $client->send($markdown);
 ![效果图](assets/text.png)
 ![效果图](assets/markdown.png)
 
+## 通道开关
+每个通道都支持 `enable` 开关配置, 不配置时默认为开启。关闭后 `send()` 静默跳过: 不发起请求, 也不抛异常。
+
+```php
+$channel = new Feishu([
+    'enable' => false, // 关闭该通道
+    'access_token' => 'xxxxxxxxxxxxx',
+    'secret' => 'xxxxxxxxxxxxxxxxxxxx',
+]);
+
+$client = new Client($channel);
+$client->send($message); // 不会发送
+```
+
 ## 自定义通道
 * 所有自定义通道继承自 `AbstractChannel`
 * 所有自定义消息继承自 `AbstractMessage`
+* `AbstractChannel::isEnabled()` 默认返回 `true`, 即通道默认开启; 需要开关能力的通道覆写该方法, 从 `$this->config` 读取自己的配置项即可, `send()` 会在发送前统一判断
 
 ```php
 use Summer\MessageNotify\Channel\AbstractChannel;
@@ -66,6 +83,11 @@ class CustomChannel extends AbstractChannel
     {
         // 
     }
+
+    public function isEnabled(): bool
+    {
+        return (bool)($this->config['enable'] ?? true);
+    }
 }
 
 class CustomMessage extends AbstractMessage
@@ -81,6 +103,7 @@ $message->setTitle('自定义标题');
 $message->setContent('自定义消息');
 
 $channel = new CustomChannel([
+    'enable' => true,
     'access_token' => 'xxxxxxxxxxxxx',
 ]);
 

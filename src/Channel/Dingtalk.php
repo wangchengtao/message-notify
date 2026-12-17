@@ -11,11 +11,16 @@ class Dingtalk extends AbstractChannel
     /**
      * @var string
      */
-    protected $baseUrl = 'https://oapi.dingtalk.com/robot/send';
+    protected string $baseUrl = 'https://oapi.dingtalk.com/robot/send';
+
+    public function isEnabled(): bool
+    {
+        return (bool)($this->config['enable'] ?? true);
+    }
 
     public function notify(AbstractMessage $message): ResponseInterface
     {
-        if ($this->config['auth_type'] == 'keyword') {
+        if ($this->config['auth_type'] === 'keyword') {
             return $this->getClient()->post($this->baseUrl, [
                 'query' => [
                     'access_token' => $this->config['access_token'],
@@ -24,7 +29,7 @@ class Dingtalk extends AbstractChannel
             ]);
         }
 
-        if ($this->config['auth_type'] == 'sign') {
+        if ($this->config['auth_type'] === 'sign') {
             return $this->getClient()->post($this->baseUrl, [
                 'query' => $this->getQuery(),
                 'json' => $this->getPayload($message),
